@@ -75,3 +75,52 @@ class TestPet:
             assert responce_json["photoUrls"] == payload["photoUrls"], "photoUrls питомца не совпадает с ожидаемым"
             assert responce_json["tags"] == payload["tags"], "tags питомца не совпадает с ожидаемым"
             assert responce_json["status"] == payload["status"], "status питомца не совпадает с ожидаемым"
+
+    @allure.title("Получение инфо о питомце по ID")
+    def test_get_pet_by_id(self, create_pet):
+        with allure.step("Получение ID созданного питомца"):
+            pet_id = create_pet["id"]
+
+        with allure.step("Отправка запроса на получение инфо о питомце по ID"):
+            responce = requests.get(url=f"{BASE_URL}/pet/{pet_id}")
+
+        with allure.step("Проверка статуса ответа и данных питомца"):
+            assert responce.status_code == 200, "Код ответа не совпал с ожидаемым"
+            assert responce.json()["id"] == pet_id, "id питомца не совпадает с ожидаемым"
+
+    @allure.title("Обновление инфо о питомце")
+    def test_update_pet_by_id(self, create_pet):
+        with allure.step("Получение ID созданного питомца"):
+            pet_id = create_pet["id"]
+
+        with allure.step("Отправка запроса на обновление данных о питомце"):
+            payload = {
+                "id": pet_id,
+                "name": "doggie Updated",
+                "status": "sold"
+            }
+            responce = requests.put(url=f"{BASE_URL}/pet", json=payload)
+
+        with allure.step("Проверка статуса ответа и данных о питомце"):
+            assert responce.status_code == 200, "Код ответа не совпал с ожидаемым"
+            assert responce.json()["id"] == payload["id"]
+            assert responce.json()["name"] == payload["name"]
+            assert responce.json()["status"] == payload["status"]
+
+    @allure.title("Удаление питомца по ID")
+    def test_delete_pet_by_id(self, create_pet):
+        with allure.step("Получение ID созданного питомца"):
+            pet_id = create_pet["id"]
+
+        with allure.step("Отправка запроса на удаление данных о питомце"):
+            responce = requests.delete(url=f"{BASE_URL}/pet/{pet_id}")
+
+        with allure.step("Проверка статуса ответа"):
+            assert responce.status_code == 200, "Код ответа не совпал с ожидаемым"
+
+        with allure.step("Отправка запроса на получение данных об удаленном питомце"):
+            responce = requests.get(url=f"{BASE_URL}/pet/{pet_id}")
+
+        with allure.step("Проверка статуса ответа"):
+            assert responce.status_code == 404, "Код ответа не совпал с ожидаемым"
+
